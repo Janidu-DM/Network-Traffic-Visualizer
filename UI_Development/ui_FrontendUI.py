@@ -1,3 +1,4 @@
+
 from PyQt5.QtCore import (QCoreApplication, QMetaObject, QObject, QPoint,
     QRect, QSize, QUrl, Qt)
 from PyQt5.QtGui import (QBrush, QColor, QConicalGradient, QCursor, QFont,
@@ -8,7 +9,7 @@ from PyQt5.QtWidgets import *
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
-        if not MainWindow.objectName():
+        if MainWindow.objectName():
             MainWindow.setObjectName(u"MainWindow")
         MainWindow.setWindowModality(Qt.ApplicationModal)
         MainWindow.resize(1280, 720)
@@ -18,7 +19,7 @@ class Ui_MainWindow(object):
         self.centralwidget.setObjectName(u"centralwidget")
         self.groupBox_filters = QGroupBox(self.centralwidget)
         self.groupBox_filters.setObjectName(u"groupBox_filters")
-        self.groupBox_filters.setGeometry(QRect(0, 0, 191, 571))
+        self.groupBox_filters.setGeometry(QRect(0, 0, 191, 701))
         self.label_1 = QLabel(self.groupBox_filters)
         self.label_1.setObjectName(u"label_1")
         self.label_1.setGeometry(QRect(70, 30, 71, 21))
@@ -43,24 +44,36 @@ class Ui_MainWindow(object):
         self.checkBox_DNS.setFont(font1)
         self.label = QLabel(self.groupBox_filters)
         self.label.setObjectName(u"label")
-        self.label.setGeometry(QRect(30, 220, 151, 41))
+        self.label.setGeometry(QRect(20, 340, 151, 41))
         self.label.setFont(font)
         self.pushButton_PING = QPushButton(self.groupBox_filters)
         self.pushButton_PING.setObjectName(u"pushButton_PING")
-        self.pushButton_PING.setGeometry(QRect(50, 270, 93, 28))
+        self.pushButton_PING.setGeometry(QRect(40, 390, 93, 28))
         self.pushButton_PING.setFont(font1)
         self.pushButton_ARP = QPushButton(self.groupBox_filters)
         self.pushButton_ARP.setObjectName(u"pushButton_ARP")
-        self.pushButton_ARP.setGeometry(QRect(50, 320, 93, 28))
+        self.pushButton_ARP.setGeometry(QRect(40, 440, 93, 28))
         self.pushButton_ARP.setFont(font1)
         self.pushButton_DHCP = QPushButton(self.groupBox_filters)
         self.pushButton_DHCP.setObjectName(u"pushButton_DHCP")
-        self.pushButton_DHCP.setGeometry(QRect(50, 370, 93, 28))
+        self.pushButton_DHCP.setGeometry(QRect(40, 490, 93, 28))
         self.pushButton_DHCP.setFont(font1)
         self.pushButton_CLI = QPushButton(self.groupBox_filters)
         self.pushButton_CLI.setObjectName(u"pushButton_CLI")
-        self.pushButton_CLI.setGeometry(QRect(30, 470, 131, 31))
+        self.pushButton_CLI.setGeometry(QRect(30, 580, 131, 31))
         self.pushButton_CLI.setFont(font1)
+        self.checkBox_DHCP = QCheckBox(self.groupBox_filters)
+        self.checkBox_DHCP.setObjectName(u"checkBox_DHCP")
+        self.checkBox_DHCP.setGeometry(QRect(70, 190, 81, 20))
+        self.checkBox_DHCP.setFont(font1)
+        self.checkBox_ARP = QCheckBox(self.groupBox_filters)
+        self.checkBox_ARP.setObjectName(u"checkBox_ARP")
+        self.checkBox_ARP.setGeometry(QRect(70, 230, 81, 20))
+        self.checkBox_ARP.setFont(font1)
+        self.checkBox_ICMP = QCheckBox(self.groupBox_filters)
+        self.checkBox_ICMP.setObjectName(u"checkBox_ICMP")
+        self.checkBox_ICMP.setGeometry(QRect(70, 270, 81, 20))
+        self.checkBox_ICMP.setFont(font1)
         self.tableWidget = QTableWidget(self.centralwidget)
         if (self.tableWidget.columnCount() < 6):
             self.tableWidget.setColumnCount(6)
@@ -68,22 +81,22 @@ class Ui_MainWindow(object):
         font2.setBold(True)
         font2.setWeight(75)
         __qtablewidgetitem = QTableWidgetItem()
-        __qtablewidgetitem.setFont(font2)
+        __qtablewidgetitem.setFont(font2);
         self.tableWidget.setHorizontalHeaderItem(0, __qtablewidgetitem)
         __qtablewidgetitem1 = QTableWidgetItem()
-        __qtablewidgetitem1.setFont(font2)
+        __qtablewidgetitem1.setFont(font2);
         self.tableWidget.setHorizontalHeaderItem(1, __qtablewidgetitem1)
         __qtablewidgetitem2 = QTableWidgetItem()
-        __qtablewidgetitem2.setFont(font2)
+        __qtablewidgetitem2.setFont(font2);
         self.tableWidget.setHorizontalHeaderItem(2, __qtablewidgetitem2)
         __qtablewidgetitem3 = QTableWidgetItem()
-        __qtablewidgetitem3.setFont(font2)
+        __qtablewidgetitem3.setFont(font2);
         self.tableWidget.setHorizontalHeaderItem(3, __qtablewidgetitem3)
         __qtablewidgetitem4 = QTableWidgetItem()
-        __qtablewidgetitem4.setFont(font2)
+        __qtablewidgetitem4.setFont(font2);
         self.tableWidget.setHorizontalHeaderItem(4, __qtablewidgetitem4)
         __qtablewidgetitem5 = QTableWidgetItem()
-        __qtablewidgetitem5.setFont(font2)
+        __qtablewidgetitem5.setFont(font2);
         self.tableWidget.setHorizontalHeaderItem(5, __qtablewidgetitem5)
         self.tableWidget.setObjectName(u"tableWidget")
         self.tableWidget.setGeometry(QRect(210, 70, 1041, 491))
@@ -92,7 +105,7 @@ class Ui_MainWindow(object):
         self.tableWidget.setWordWrap(True)
         self.groupBox_ref = QGroupBox(self.centralwidget)
         self.groupBox_ref.setObjectName(u"groupBox_ref")
-        self.groupBox_ref.setGeometry(QRect(0, 570, 1281, 141))
+        self.groupBox_ref.setGeometry(QRect(190, 570, 1091, 141))
         font3 = QFont()
         font3.setPointSize(11)
         font3.setBold(False)
@@ -177,6 +190,9 @@ class Ui_MainWindow(object):
         self.pushButton_ARP.setText(QCoreApplication.translate("MainWindow", u"ARP", None))
         self.pushButton_DHCP.setText(QCoreApplication.translate("MainWindow", u"DHCP", None))
         self.pushButton_CLI.setText(QCoreApplication.translate("MainWindow", u"Open CLI", None))
+        self.checkBox_DHCP.setText(QCoreApplication.translate("MainWindow", u"DHCP", None))
+        self.checkBox_ARP.setText(QCoreApplication.translate("MainWindow", u"ARP", None))
+        self.checkBox_ICMP.setText(QCoreApplication.translate("MainWindow", u"ICMP", None))
         ___qtablewidgetitem = self.tableWidget.horizontalHeaderItem(0)
         ___qtablewidgetitem.setText(QCoreApplication.translate("MainWindow", u"Time", None));
         ___qtablewidgetitem1 = self.tableWidget.horizontalHeaderItem(1)
