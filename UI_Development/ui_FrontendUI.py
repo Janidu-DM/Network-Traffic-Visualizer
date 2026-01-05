@@ -1,4 +1,5 @@
 
+
 from PyQt5.QtCore import (QCoreApplication, QMetaObject, QObject, QPoint,
     QRect, QSize, QUrl, Qt)
 from PyQt5.QtGui import (QBrush, QColor, QConicalGradient, QCursor, QFont,
@@ -99,13 +100,13 @@ class Ui_MainWindow(object):
         __qtablewidgetitem5.setFont(font2);
         self.tableWidget.setHorizontalHeaderItem(5, __qtablewidgetitem5)
         self.tableWidget.setObjectName(u"tableWidget")
-        self.tableWidget.setGeometry(QRect(210, 70, 1041, 491))
+        self.tableWidget.setGeometry(QRect(210, 100, 1041, 491))
         self.tableWidget.setMinimumSize(QSize(851, 0))
         self.tableWidget.setMidLineWidth(7)
         self.tableWidget.setWordWrap(True)
         self.groupBox_ref = QGroupBox(self.centralwidget)
         self.groupBox_ref.setObjectName(u"groupBox_ref")
-        self.groupBox_ref.setGeometry(QRect(190, 570, 1091, 141))
+        self.groupBox_ref.setGeometry(QRect(190, 600, 1091, 111))
         font3 = QFont()
         font3.setPointSize(11)
         font3.setBold(False)
@@ -166,8 +167,14 @@ class Ui_MainWindow(object):
         self.ref_ARP.setOpenExternalLinks(True)
         self.label_2 = QLabel(self.centralwidget)
         self.label_2.setObjectName(u"label_2")
-        self.label_2.setGeometry(QRect(210, 30, 1041, 20))
+        self.label_2.setGeometry(QRect(210, 70, 1041, 20))
         self.label_2.setFont(font)
+        self.pushButton_Start = QPushButton(self.centralwidget)
+        self.pushButton_Start.setObjectName(u"pushButton_Start")
+        self.pushButton_Start.setGeometry(QRect(1050, 30, 93, 28))
+        self.pushButton_Stop = QPushButton(self.centralwidget)
+        self.pushButton_Stop.setObjectName(u"pushButton_Stop")
+        self.pushButton_Stop.setGeometry(QRect(1160, 30, 93, 28))
         MainWindow.setCentralWidget(self.centralwidget)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
@@ -214,5 +221,7 @@ class Ui_MainWindow(object):
         self.ref_DHCP.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p><a href=\"https://github.com/example/repo1\"><span style=\" text-decoration: underline; color:#0000ff;\">DHCP: DORA process</span></a></p></body></html>", None))
         self.ref_ARP.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p><a href=\"https://github.com/example/repo1\"><span style=\" text-decoration: underline; color:#0000ff;\">Why ARP?</span></a></p></body></html>", None))
         self.label_2.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p align=\"center\">Traffic Visualization Panel</p></body></html>", None))
+        self.pushButton_Start.setText(QCoreApplication.translate("MainWindow", u"Start Capture", None))
+        self.pushButton_Stop.setText(QCoreApplication.translate("MainWindow", u"Stop Capture", None))
     # retranslateUi
 

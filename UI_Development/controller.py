@@ -1,11 +1,11 @@
 from PyQt5 import QtWidgets
 import sys
 from PyQt5.QtWidgets import QApplication, QMainWindow, QTableWidgetItem
-from PyQt5.QtCore import QTimer
+#from PyQt5.QtCore import QTimer
 from ui_FrontendUI import Ui_MainWindow
-from mock_data import generate_packet
+#from mock_data import generate_packet
 import subprocess
-from traffic_controller import TrafficThread
+from traffic_controller import MockTrafficController
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -17,11 +17,23 @@ class MainWindow(QMainWindow):
     
         self.setup_table()
         self.connect_signals()
-        self.start_simulation()
-        self.traffic_thread = TrafficThread()
-        self.traffic_thread.packet_signal.connect(self.receive_packet)
-        self.traffic_thread.start()
+        self.traffic_controller = MockTrafficController()
+        self.traffic_controller.packet_signal.connect(self.receive_packet)
+        
 
+    def start_capture(self):
+        self.traffic_controller.start()
+        self.ui.pushButton_Start.setEnabled(False)
+        self.ui.pushButton_Stop.setEnabled(True)
+        self.statusBar().showMessage("Mock capture started")
+        
+       
+    def stop_capture(self):
+        self.traffic_controller.stop()
+        self.ui.pushButton_Start.setEnabled(True)
+        self.ui.pushButton_Stop.setEnabled(False)
+        self.statusBar().showMessage("Mock capture stopped")
+       
 
     def setup_table(self):
         self.ui.tableWidget.setColumnCount(6)
@@ -30,6 +42,13 @@ class MainWindow(QMainWindow):
         )
     
     def connect_signals(self):
+
+        self.ui.pushButton_Start.setEnabled(True)
+        self.ui.pushButton_Stop.setEnabled(False)
+
+        self.ui.pushButton_Start.clicked.connect(self.start_capture)
+        self.ui.pushButton_Stop.clicked.connect(self.stop_capture)
+
         self.ui.checkBox_TCP.stateChanged.connect(self.apply_filters)
         self.ui.checkBox_UDP.stateChanged.connect(self.apply_filters)
         self.ui.checkBox_DNS.stateChanged.connect(self.apply_filters)
@@ -39,15 +58,7 @@ class MainWindow(QMainWindow):
         self.ui.pushButton_DHCP.clicked.connect(self.generate_dhcp)
         self.ui.pushButton_CLI.clicked.connect(self.open_terminal)  
 
-    def start_simulation(self): 
-        self.timer = QTimer()
-        self.timer.timeout.connect(self.add_mock_packet)
-        self.timer.start(1000)  # Add a new packet every second
-
-    def add_mock_packet(self):
-        packet = generate_packet()
-        self.all_packets.append(packet)
-        self.apply_filters()  
+  
 
     def add_row(self, packet):
         row = self.ui.tableWidget.rowCount()
@@ -127,16 +138,10 @@ class MainWindow(QMainWindow):
         elif platform.system() == "Linux":
             subprocess.Popen(["gnome-terminal"])
 
+ 
     def receive_packet(self, packet_data):
-        row_position = self.tableWidget.rowCount()
-        self.ui.tableWidget.insertRow(row_position)
-        self.ui.tableWidget.setItem(row_position, 0, QTableWidgetItem(packet_data['time']))
-        self.ui.tableWidget.setItem(row_position, 1, QTableWidgetItem(packet_data['protocol']))
-        self.ui.tableWidget.setItem(row_position, 2, QTableWidgetItem(packet_data['src']))
-        self.ui.tableWidget.setItem(row_position, 3, QTableWidgetItem(packet_data['dst']))
-        self.ui.tableWidget.setItem(row_position, 4, QTableWidgetItem(packet_data['flag']))
-        self.ui.tableWidget.setItem(row_position, 5, QTableWidgetItem(packet_data['summary']))
-
+        self.all_packets.append(packet_data)
+        self.apply_filters()
 
 
 app = QtWidgets.QApplication(sys.argv)
