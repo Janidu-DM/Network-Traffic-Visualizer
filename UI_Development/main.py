@@ -2,6 +2,9 @@ from PyQt5 import QtWidgets
 import sys
 
 from ui_FrontendUI import Ui_MainWindow
+from controller import MainWindow
+from mock_data import generate_packet
+from traffic_controller import TrafficController
 
 
 if __name__ == "__main__":
