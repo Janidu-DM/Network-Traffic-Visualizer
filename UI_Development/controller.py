@@ -1,9 +1,7 @@
 from PyQt5 import QtWidgets
 import sys
 from PyQt5.QtWidgets import QApplication, QMainWindow, QTableWidgetItem
-#from PyQt5.QtCore import QTimer
 from ui_FrontendUI import Ui_MainWindow
-#from mock_data import generate_packet
 import subprocess
 from traffic_controller import MockTrafficController
 
@@ -33,6 +31,12 @@ class MainWindow(QMainWindow):
         self.ui.pushButton_Start.setEnabled(True)
         self.ui.pushButton_Stop.setEnabled(False)
         self.statusBar().showMessage("Mock capture stopped")
+
+    def clear_table(self):
+        self.all_packets.clear()
+        self.ui.tableWidget.setRowCount(0)
+        self.statusBar().showMessage("Traffic table cleared")
+
        
 
     def setup_table(self):
@@ -48,6 +52,9 @@ class MainWindow(QMainWindow):
 
         self.ui.pushButton_Start.clicked.connect(self.start_capture)
         self.ui.pushButton_Stop.clicked.connect(self.stop_capture)
+
+        self.ui.pushButton_Clear.clicked.connect(self.clear_table)
+
 
         self.ui.checkBox_TCP.stateChanged.connect(self.apply_filters)
         self.ui.checkBox_UDP.stateChanged.connect(self.apply_filters)

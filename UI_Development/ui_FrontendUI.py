@@ -1,5 +1,3 @@
-
-
 from PyQt5.QtCore import (QCoreApplication, QMetaObject, QObject, QPoint,
     QRect, QSize, QUrl, Qt)
 from PyQt5.QtGui import (QBrush, QColor, QConicalGradient, QCursor, QFont,
@@ -175,6 +173,9 @@ class Ui_MainWindow(object):
         self.pushButton_Stop = QPushButton(self.centralwidget)
         self.pushButton_Stop.setObjectName(u"pushButton_Stop")
         self.pushButton_Stop.setGeometry(QRect(1160, 30, 93, 28))
+        self.pushButton_Clear = QPushButton(self.centralwidget)
+        self.pushButton_Clear.setObjectName(u"pushButton_Clear")
+        self.pushButton_Clear.setGeometry(QRect(1160, 70, 93, 28))
         MainWindow.setCentralWidget(self.centralwidget)
         self.statusbar = QStatusBar(MainWindow)
         self.statusbar.setObjectName(u"statusbar")
@@ -223,5 +224,6 @@ class Ui_MainWindow(object):
         self.label_2.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p align=\"center\">Traffic Visualization Panel</p></body></html>", None))
         self.pushButton_Start.setText(QCoreApplication.translate("MainWindow", u"Start Capture", None))
         self.pushButton_Stop.setText(QCoreApplication.translate("MainWindow", u"Stop Capture", None))
+        self.pushButton_Clear.setText(QCoreApplication.translate("MainWindow", u"Clear Table", None))
     # retranslateUi
 
