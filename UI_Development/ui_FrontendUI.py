@@ -5,6 +5,18 @@ from PyQt5.QtGui import (QBrush, QColor, QConicalGradient, QCursor, QFont,
     QRadialGradient)
 from PyQt5.QtWidgets import *
 
+#Separating Links to avoid hardcoding them directly to the UI
+Links = {
+    "MAIN": ("See all articles", "https://nimsara3.github.io/Button-Descriptions/#/"),
+    "DNS": ("How DNS work?", "https://nimsara3.github.io/Button-Descriptions/#/note/dns?id=_4-step-by-step-how-dns-works"),
+    "TCP": ("TCP: Three-way handshake", "https://nimsara3.github.io/Button-Descriptions/#/note/tcp?id=_3-tcp-connection-establishment-three-way-handshake"),
+    "PING": ("PING: ICMP Echo requests", "https://nimsara3.github.io/Button-Descriptions/#/note/icmp?id=_4-using-ping-to-see-icmp-in-action"),
+    "CLI": ("Generate traffic with a CLI", "https://github.com/example/repo1"),
+    "DHCP": ("DHCP: DORA process", "https://nimsara3.github.io/Button-Descriptions/#/note/dhcp?id=_4-step-by-step-dhcp-operation"),
+    "ARP": ("Why ARP?", "https://nimsara3.github.io/Button-Descriptions/#/note/arp?id=_1-what-is-arp"),
+}
+
+
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -186,6 +198,15 @@ class Ui_MainWindow(object):
         QMetaObject.connectSlotsByName(MainWindow)
     # setupUi
 
+    #helper Function to the Links
+    def _set_ref_link(self, label, text, url):
+        translated_text = QCoreApplication.translate("MainWindow", text)
+        label.setText(
+            f'<a href="{url}" style="color:#0000ff; text-decoration: underline;">'
+            f'{translated_text}</a>'
+        )
+        
+
     def retranslateUi(self, MainWindow):
         MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"MainWindow", None))
         self.groupBox_filters.setTitle("")
@@ -214,13 +235,16 @@ class Ui_MainWindow(object):
         ___qtablewidgetitem5 = self.tableWidget.horizontalHeaderItem(5)
         ___qtablewidgetitem5.setText(QCoreApplication.translate("MainWindow", u"Message Summary", None));
         self.groupBox_ref.setTitle(QCoreApplication.translate("MainWindow", u"See how this protocols work", None))
-        self.ref_MAIN.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p><a href=\"https://github.com/example/repo1\"><span style=\" text-decoration: underline; color:#0000ff;\">See all articles</span></a></p></body></html>", None))
-        self.ref_DNS.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p><a href=\"https://github.com/example/repo1\"><span style=\" text-decoration: underline; color:#0000ff;\">How DNS work?</span></a></p></body></html>", None))
-        self.ref_TCP.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p><a href=\"-\"><span style=\" text-decoration: underline; color:#0000ff;\">TCP: Three way handshake </span></a></p></body></html>", None))
-        self.ref_PING.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p><a href=\"https://github.com/example/repo1\"><span style=\" text-decoration: underline; color:#0000ff;\">PING: ICMP Echo requests</span></a></p></body></html>", None))
-        self.ref_CLI.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p><a href=\"https://github.com/example/repo1\"><span style=\" text-decoration: underline; color:#0000ff;\">Generate traffic with a CLI</span></a></p></body></html>", None))
-        self.ref_DHCP.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p><a href=\"https://github.com/example/repo1\"><span style=\" text-decoration: underline; color:#0000ff;\">DHCP: DORA process</span></a></p></body></html>", None))
-        self.ref_ARP.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p><a href=\"https://github.com/example/repo1\"><span style=\" text-decoration: underline; color:#0000ff;\">Why ARP?</span></a></p></body></html>", None))
+
+        #calling Helper
+        self._set_ref_link(self.ref_MAIN, *Links["MAIN"])
+        self._set_ref_link(self.ref_DNS,  *Links["DNS"])
+        self._set_ref_link(self.ref_TCP,  *Links["TCP"])
+        self._set_ref_link(self.ref_PING, *Links["PING"])
+        self._set_ref_link(self.ref_CLI,  *Links["CLI"])
+        self._set_ref_link(self.ref_DHCP, *Links["DHCP"])
+        self._set_ref_link(self.ref_ARP,  *Links["ARP"])
+        
         self.label_2.setText(QCoreApplication.translate("MainWindow", u"<html><head/><body><p align=\"center\">Traffic Visualization Panel</p></body></html>", None))
         self.pushButton_Start.setText(QCoreApplication.translate("MainWindow", u"Start Capture", None))
         self.pushButton_Stop.setText(QCoreApplication.translate("MainWindow", u"Stop Capture", None))
