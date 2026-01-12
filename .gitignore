@@ -1,2 +1,2 @@
-#ForPythonWaste
-_pycache_/
+# Python cache directory
+__pycache__/
