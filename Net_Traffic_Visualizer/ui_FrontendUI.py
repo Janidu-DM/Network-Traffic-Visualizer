@@ -7,13 +7,13 @@ from PyQt5.QtWidgets import *
 
 #Separating Links to avoid hardcoding them directly to the UI
 Links = {
-    "MAIN": ("See all articles", "https://nimsara3.github.io/Notes/#/"),
-    "DNS": ("How DNS work?", "https://nimsara3.github.io/Notes/#/note/dns?id=_4-step-by-step-how-dns-works"),
-    "TCP": ("TCP: Three-way handshake", "https://nimsara3.github.io/Notes/#/note/tcp?id=_3-tcp-connection-establishment-three-way-handshake"),
-    "PING": ("PING: ICMP Echo requests", "https://nimsara3.github.io/Notes/#/note/icmp?id=_4-using-ping-to-see-icmp-in-action"),
+    "MAIN": ("See all articles", "https://nimsara3.github.io/Button-Descriptions/#/"),
+    "DNS": ("How DNS work?", "https://nimsara3.github.io/Button-Descriptions/#/note/dns?id=_4-step-by-step-how-dns-works"),
+    "TCP": ("TCP: Three-way handshake", "https://nimsara3.github.io/Button-Descriptions/#/note/tcp?id=_3-tcp-connection-establishment-three-way-handshake"),
+    "PING": ("PING: ICMP Echo requests", "https://nimsara3.github.io/Button-Descriptions/#/note/icmp?id=_4-using-ping-to-see-icmp-in-action"),
     "CLI": ("Generate traffic with a CLI", "https://github.com/example/repo1"),
-    "DHCP": ("DHCP: DORA process", "https://nimsara3.github.io/Notes/#/note/dhcp?id=_4-step-by-step-dhcp-operation"),
-    "ARP": ("Why ARP?", "https://nimsara3.github.io/Notes/#/note/arp?id=_1-what-is-arp"),
+    "DHCP": ("DHCP: DORA process", "https://nimsara3.github.io/Button-Descriptions/#/note/dhcp?id=_4-step-by-step-dhcp-operation"),
+    "ARP": ("Why ARP?", "https://nimsara3.github.io/Button-Descriptions/#/note/arp?id=_1-what-is-arp"),
 }
 
 
