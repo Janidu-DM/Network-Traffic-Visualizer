@@ -1,4 +1,3 @@
-# controller.py
 import sys
 import subprocess
 import platform
@@ -9,11 +8,11 @@ from PyQt5.QtCore import QThread, pyqtSignal
 
 # Import View and Model
 from ui_FrontendUI import Ui_MainWindow
-from Net_Traffic_Visualizer.backend import PacketSniffer
+from backend import PacketSniffer
 from scapy.all import sniff
 
 # ---------------------------------------------------------
-# WORKER THREAD (Scapy runs as ROOT here)
+# WORKER THREAD
 # ---------------------------------------------------------
 class SnifferThread(QThread):
     packet_received = pyqtSignal(dict)
@@ -28,6 +27,7 @@ class SnifferThread(QThread):
         self.running = True
         while self.running:
             try:
+                # Timeout allows the thread to check 'self.running' every second
                 sniff(
                     iface=self.interface, 
                     prn=self.process_packet, 
@@ -64,7 +64,7 @@ class NetworkController(QtWidgets.QMainWindow):
         self.setMinimumSize(800, 600)
         self.showMaximized()
 
-        # FIX: Force Filters ON at startup so you see data immediately
+        # Force Filters ON at startup
         self.ui.checkBox_TCP.setChecked(True)
         self.ui.checkBox_UDP.setChecked(True)
         self.ui.checkBox_ICMP.setChecked(True)
@@ -75,18 +75,17 @@ class NetworkController(QtWidgets.QMainWindow):
         # 2. Data Storage
         self.all_packets = [] 
         
-        # 3. Setup Sniffer Thread
-        # CHANGE "enp0s3" to your interface name!
+        # 3. Setup Sniffer Thread (CHANGE "enp0s3" TO YOUR INTERFACE)
         self.thread = SnifferThread(interface="enp0s3")
         self.thread.packet_received.connect(self.on_packet_received)
 
         # 4. Connect Controls
         self.connect_signals()
         
-        # 5. Intercept Links (Fixes the Browser Crash)
+        # 5. Fix Links for Root User
         self.intercept_links()
 
-        # 6. Initialize State
+        # 6. Initialize Buttons
         self.ui.pushButton_Start.setEnabled(True)
         self.ui.pushButton_Stop.setEnabled(False)
 
@@ -110,43 +109,29 @@ class NetworkController(QtWidgets.QMainWindow):
         self.ui.checkBox_DHCP.stateChanged.connect(self.apply_filters)
 
     def intercept_links(self):
-        """
-        Hijacks the 'OpenExternalLinks' feature so we can open them 
-        as a standard user, not root.
-        """
-        # List of all clickable labels in your UI
+        """Hijacks links to open safely as user, not root."""
         labels = [
             self.ui.ref_MAIN, self.ui.ref_DNS, self.ui.ref_TCP, 
             self.ui.ref_PING, self.ui.ref_CLI, self.ui.ref_DHCP, 
             self.ui.ref_ARP
         ]
-        
         for label in labels:
-            # Disable default Qt behavior (which crashes as root)
             label.setOpenExternalLinks(False)
-            # Connect to our custom safe handler
             label.linkActivated.connect(self.open_safe_link)
 
     # --- HELPER: RUN AS NORMAL USER ---
     def run_command_as_user(self, cmd_list):
-        """
-        Demotes privileges from ROOT to the original SUDO_USER 
-        to run GUI apps like Browsers and Terminals safely.
-        """
         user = os.environ.get('SUDO_USER')
         if user and platform.system() == "Linux":
-            # Running as root via sudo, need to downgrade
             final_cmd = ['sudo', '-u', user] + cmd_list
             try:
                 subprocess.Popen(final_cmd)
             except Exception as e:
                 print(f"Error launching user command: {e}")
         else:
-            # Already a normal user (or Windows), run normally
             subprocess.Popen(cmd_list)
 
     # --- LOGIC HANDLERS ---
-
     def start_capture(self):
         if not self.thread.isRunning():
             self.thread.start()
@@ -199,16 +184,13 @@ class NetworkController(QtWidgets.QMainWindow):
                 self.add_row_to_gui(packet)
 
     # --- TRAFFIC GENERATION & TOOLS ---
-
     def open_terminal(self):
-        """Opens terminal safely using the original user"""
         if platform.system() == "Linux":
             self.run_command_as_user(["gnome-terminal"])
         else:
             subprocess.Popen(["start", "cmd"], shell=True)
 
     def open_safe_link(self, url):
-        """Opens browser safely using the original user"""
         if platform.system() == "Linux":
             self.run_command_as_user(["xdg-open", url])
         else:
@@ -217,7 +199,6 @@ class NetworkController(QtWidgets.QMainWindow):
 
     def generate_ping(self):
         self.ui.statusbar.showMessage("Generating ICMP Traffic...")
-        # Ping does NOT need to be demoted, it's fine as root
         subprocess.Popen(["ping", "-c", "4", "8.8.8.8"])
 
     def generate_dns(self):
