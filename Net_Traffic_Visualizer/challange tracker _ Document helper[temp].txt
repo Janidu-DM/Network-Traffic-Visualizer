@@ -1,0 +1,7 @@
+Q.when scapy runs backend to capture packets the UI get stuck/non responsive.
+A.Approaching with multithreading to main thread runs UI and a worker thread runs backend scapy
+
+Q.the interface seems to work fine.but when i press stop capture button the interface tends to be not responsive and constantly asks for force quit.
+A.The Cause: Even though sniff() is in a background thread, it waits indefinitely for a packet to arrive. When you click Stop, your code sets self.running = False, but Scapy is stuck waiting for the next packet before it checks that flag.
+The GUI thread then calls self.wait() (waiting for the thread to die), but the thread never dies because it's stuck. This deadlock causes Ubuntu to think the app has crashed.
+changing from indefenitly waiting to use short bursts to sniff *(every second sniff and check weather stop button has clicked)
