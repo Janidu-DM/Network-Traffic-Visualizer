@@ -2,17 +2,105 @@ import sys
 import subprocess
 import platform
 import os
+import time
 from PyQt5 import QtWidgets, QtCore, QtGui
-from PyQt5.QtWidgets import QTableWidgetItem
-from PyQt5.QtCore import QThread, pyqtSignal
+from PyQt5.QtWidgets import QDialog, QVBoxLayout, QTextEdit, QLineEdit, QTableWidgetItem
+from PyQt5.QtCore import QThread, pyqtSignal, QProcess
 
 # Import View and Model
 from ui_FrontendUI import Ui_MainWindow
 from backend import PacketSniffer
-from scapy.all import sniff
+from scapy.all import sniff, send, ARP, Ether, DHCP, BOOTP, IP, UDP
 
 # ---------------------------------------------------------
-# WORKER THREAD
+# NEW: EMBEDDED TERMINAL WIDGET
+# ---------------------------------------------------------
+# ---------------------------------------------------------
+# NEW: EMBEDDED TERMINAL WIDGET (With Stop Button)
+# ---------------------------------------------------------
+class EmbeddedTerminal(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Network CLI (Root Access)")
+        self.resize(600, 450)
+        self.setStyleSheet("background-color: #1e1e1e; color: #00ff00; font-family: Monospace;")
+
+        # Layout
+        layout = QVBoxLayout()
+        
+        # 1. The Output Area (Read-Only)
+        self.output_area = QTextEdit()
+        self.output_area.setReadOnly(True)
+        self.output_area.setStyleSheet("border: none; font-size: 12px;")
+        layout.addWidget(self.output_area)
+
+        # 2. The Input Line
+        self.input_line = QLineEdit()
+        self.input_line.setPlaceholderText("Enter command (e.g., ping 8.8.8.8)...")
+        self.input_line.setStyleSheet("border: 1px solid #333; background-color: #252526; color: white; padding: 5px;")
+        self.input_line.returnPressed.connect(self.run_command)
+        layout.addWidget(self.input_line)
+
+        # 3. The Stop Button (Crucial for Ping!)
+        self.stop_btn = QtWidgets.QPushButton("STOP COMMAND (Ctrl+C)")
+        self.stop_btn.setStyleSheet("background-color: #d32f2f; color: white; padding: 5px; font-weight: bold;")
+        self.stop_btn.clicked.connect(self.kill_command)
+        layout.addWidget(self.stop_btn)
+
+        self.setLayout(layout)
+
+        # Process Handler
+        self.process = QProcess(self)
+        self.process.readyReadStandardOutput.connect(self.handle_stdout)
+        self.process.readyReadStandardError.connect(self.handle_stderr)
+        self.process.finished.connect(self.command_finished)
+        
+        # Initial Message
+        self.output_area.append("Welcome to NetTool CLI [v1.0]")
+        self.output_area.append(f"Logged in as: {os.environ.get('USER', 'root')}")
+        self.output_area.append("Type 'ping 8.8.8.8' to test. Press STOP to end it.\n")
+
+    def run_command(self):
+        cmd = self.input_line.text().strip()
+        if not cmd: return
+
+        self.output_area.append(f"$ {cmd}")
+        self.input_line.clear()
+
+        if cmd == "clear":
+            self.output_area.clear()
+            return
+        elif cmd == "exit":
+            self.close()
+            return
+
+        # If a process is already running, kill it first
+        if self.process.state() == QProcess.Running:
+            self.process.kill()
+
+        # Start the process
+        self.process.start("sh", ["-c", cmd])
+
+    def kill_command(self):
+        if self.process.state() == QProcess.Running:
+            self.process.kill()
+            self.output_area.append("\n[Process Interrupted by User]")
+
+    def handle_stdout(self):
+        data = self.process.readAllStandardOutput().data().decode()
+        self.output_area.insertPlainText(data)
+        self.output_area.moveCursor(QtGui.QTextCursor.End)
+
+    def handle_stderr(self):
+        data = self.process.readAllStandardError().data().decode()
+        self.output_area.insertPlainText(data)
+        self.output_area.moveCursor(QtGui.QTextCursor.End)
+
+    def command_finished(self):
+        self.output_area.append("\n") # Add spacing after command ends
+
+# ---------------------------------------------------------
+# WORKER THREAD (Scapy)
 # ---------------------------------------------------------
 class SnifferThread(QThread):
     packet_received = pyqtSignal(dict)
@@ -27,13 +115,19 @@ class SnifferThread(QThread):
         self.running = True
         while self.running:
             try:
-                # Timeout allows the thread to check 'self.running' every second
                 sniff(
                     iface=self.interface, 
                     prn=self.process_packet, 
                     store=0,
                     timeout=1 
                 )
+            except OSError:
+                # NETWORK DOWN ERROR:
+                # The interface was just disabled (DHCP Reset).
+                # Do NOT break. Just wait a bit and try again.
+                print("[-] Network interface is down. Pausing sniffer...")
+                time.sleep(1)
+                
             except Exception as e:
                 print(f"Sniffer Error: {e}")
                 break
@@ -59,12 +153,11 @@ class NetworkController(QtWidgets.QMainWindow):
         self.ui = Ui_MainWindow()
         self.ui.setupUi(self)
         
-        # Window Settings
         self.setMaximumSize(16777215, 16777215)
         self.setMinimumSize(800, 600)
         self.showMaximized()
 
-        # Force Filters ON at startup
+        # Force Filters ON
         self.ui.checkBox_TCP.setChecked(True)
         self.ui.checkBox_UDP.setChecked(True)
         self.ui.checkBox_ICMP.setChecked(True)
@@ -72,44 +165,42 @@ class NetworkController(QtWidgets.QMainWindow):
         self.ui.checkBox_DNS.setChecked(True)
         self.ui.checkBox_DHCP.setChecked(True)
 
-        # 2. Data Storage
         self.all_packets = [] 
         
-        # 3. Setup Sniffer Thread (CHANGE "enp0s3" TO YOUR INTERFACE)
+        # CHANGE "enp0s3" TO YOUR INTERFACE
         self.thread = SnifferThread(interface="enp0s3")
         self.thread.packet_received.connect(self.on_packet_received)
 
-        # 4. Connect Controls
         self.connect_signals()
-        
-        # 5. Fix Links for Root User
         self.intercept_links()
 
-        # 6. Initialize Buttons
+        # Initialize Terminal Instance (Hidden by default)
+        self.terminal_window = None 
+
         self.ui.pushButton_Start.setEnabled(True)
         self.ui.pushButton_Stop.setEnabled(False)
 
     def connect_signals(self):
-        # Capture Controls
         self.ui.pushButton_Start.clicked.connect(self.start_capture)
         self.ui.pushButton_Stop.clicked.connect(self.stop_capture)
         self.ui.pushButton_Clear.clicked.connect(self.clear_table)
 
         # Traffic Generation
         self.ui.pushButton_PING.clicked.connect(self.generate_ping)
-        #self.ui.pushButton_DNS.clicked.connect(self.generate_dns)
-        self.ui.pushButton_CLI.clicked.connect(self.open_terminal)
+       # self.ui.pushButton_DNS.clicked.connect(self.generate_dns)
         
+        # LINKED TO NEW EMBEDDED TERMINAL
+        self.ui.pushButton_CLI.clicked.connect(self.open_terminal) 
+        
+        self.ui.pushButton_ARP.clicked.connect(self.generate_arp)
+        self.ui.pushButton_DHCP.clicked.connect(self.generate_dhcp)
+
         # Filters
-        self.ui.checkBox_TCP.stateChanged.connect(self.apply_filters)
-        self.ui.checkBox_UDP.stateChanged.connect(self.apply_filters)
-        self.ui.checkBox_DNS.stateChanged.connect(self.apply_filters)
-        self.ui.checkBox_ICMP.stateChanged.connect(self.apply_filters)
-        self.ui.checkBox_ARP.stateChanged.connect(self.apply_filters)
-        self.ui.checkBox_DHCP.stateChanged.connect(self.apply_filters)
+        for box in [self.ui.checkBox_TCP, self.ui.checkBox_UDP, self.ui.checkBox_DNS, 
+                    self.ui.checkBox_ICMP, self.ui.checkBox_ARP, self.ui.checkBox_DHCP]:
+            box.stateChanged.connect(self.apply_filters)
 
     def intercept_links(self):
-        """Hijacks links to open safely as user, not root."""
         labels = [
             self.ui.ref_MAIN, self.ui.ref_DNS, self.ui.ref_TCP, 
             self.ui.ref_PING, self.ui.ref_CLI, self.ui.ref_DHCP, 
@@ -123,9 +214,11 @@ class NetworkController(QtWidgets.QMainWindow):
     def run_command_as_user(self, cmd_list):
         user = os.environ.get('SUDO_USER')
         if user and platform.system() == "Linux":
-            final_cmd = ['sudo', '-u', user] + cmd_list
+            display = os.environ.get('DISPLAY', ':0')
+            cmd_str = " ".join(cmd_list)
+            full_cmd = f"sudo -u {user} DISPLAY={display} {cmd_str}"
             try:
-                subprocess.Popen(final_cmd)
+                subprocess.Popen(full_cmd, shell=True)
             except Exception as e:
                 print(f"Error launching user command: {e}")
         else:
@@ -168,13 +261,30 @@ class NetworkController(QtWidgets.QMainWindow):
         self.ui.tableWidget.scrollToBottom()
 
     def check_filter(self, packet):
+        """
+        Decides if a packet should be shown based on the checkboxes.
+        NOW FIXES THE MISSING TCP ISSUE.
+        """
         proto = packet["protocol"]
-        if proto == "TCP" and self.ui.checkBox_TCP.isChecked(): return True
-        if proto == "UDP" and self.ui.checkBox_UDP.isChecked(): return True
-        if proto == "ICMP" and self.ui.checkBox_ICMP.isChecked(): return True
-        if proto == "ARP" and self.ui.checkBox_ARP.isChecked(): return True
-        if proto == "DNS" and self.ui.checkBox_DNS.isChecked(): return True
-        if proto == "DHCP" and self.ui.checkBox_DHCP.isChecked(): return True
+        
+        # 1. TCP Filter Group (Includes HTTP, HTTPS, SSH, FTP)
+        tcp_group = ["TCP", "HTTP", "HTTPS", "SSH", "FTP"]
+        if proto in tcp_group and self.ui.checkBox_TCP.isChecked():
+            return True
+            
+        # 2. UDP Filter Group (Includes DNS, DHCP, NTP)
+        udp_group = ["UDP", "DNS", "DHCP", "NTP"]
+        if proto in udp_group and self.ui.checkBox_UDP.isChecked():
+            return True
+            
+        # 3. ICMP Filter (Ping)
+        if proto == "ICMP" and self.ui.checkBox_ICMP.isChecked():
+            return True
+            
+        # 4. ARP Filter
+        if proto == "ARP" and self.ui.checkBox_ARP.isChecked():
+            return True
+            
         return False
 
     def apply_filters(self):
@@ -184,11 +294,14 @@ class NetworkController(QtWidgets.QMainWindow):
                 self.add_row_to_gui(packet)
 
     # --- TRAFFIC GENERATION & TOOLS ---
+    
+    # NEW: Opens the Inbuilt Terminal instead of xterm
     def open_terminal(self):
-        if platform.system() == "Linux":
-            self.run_command_as_user(["gnome-terminal"])
-        else:
-            subprocess.Popen(["start", "cmd"], shell=True)
+        if self.terminal_window is None:
+            self.terminal_window = EmbeddedTerminal(self)
+        self.terminal_window.show()
+        self.terminal_window.raise_()
+        self.terminal_window.activateWindow()
 
     def open_safe_link(self, url):
         if platform.system() == "Linux":
@@ -204,3 +317,43 @@ class NetworkController(QtWidgets.QMainWindow):
     def generate_dns(self):
         self.ui.statusbar.showMessage("Generating DNS Traffic...")
         subprocess.Popen(["nslookup", "google.com"])
+
+    def generate_arp(self):
+        self.ui.statusbar.showMessage("Generating ARP Broadcast...")
+        pkt = Ether(dst="ff:ff:ff:ff:ff:ff") / ARP(op=1, pdst="192.168.1.1")
+        send(pkt, verbose=0)
+
+    # --- NEW: SYSTEMD-FRIENDLY DHCP GENERATION ---
+    def generate_dhcp(self):
+        """
+        Forces a DHCP DORA cycle by restarting the network interface.
+        This works on ALL modern Linux systems without installing extra tools.
+        """
+        self.ui.statusbar.showMessage("Generating DHCP DORA Traffic...")
+        
+        # We define the interface explicitly here (Check if yours is enp0s3 or eth0)
+        interface = "enp0s3" 
+
+        def run_dhcp_cycle():
+            try:
+                # 1. Bring Interface DOWN (Simulates Release/Unplug)
+                # This clears the current IP connection
+                subprocess.run(["ip", "link", "set", "dev", interface, "down"], check=True)
+                time.sleep(2) # Wait a moment for the OS to register the change
+                
+                # 2. Bring Interface UP (Simulates Plug In -> Triggers DORA)
+                # The OS will immediately send a DHCP DISCOVER packet
+                subprocess.run(["ip", "link", "set", "dev", interface, "up"], check=True)
+                
+            except Exception as e:
+                print(f"DHCP Error: {e}")
+                # Fallback: If 'ip' command fails, try 'networkctl'
+                try:
+                    subprocess.run(["networkctl", "renew", interface])
+                except:
+                    pass
+
+        # Run in background thread so the GUI doesn't freeze during the 2-second sleep
+        import threading
+        t = threading.Thread(target=run_dhcp_cycle)
+        t.start()

@@ -4,4 +4,7 @@ A.Approaching with multithreading to main thread runs UI and a worker thread run
 Q.the interface seems to work fine.but when i press stop capture button the interface tends to be not responsive and constantly asks for force quit.
 A.The Cause: Even though sniff() is in a background thread, it waits indefinitely for a packet to arrive. When you click Stop, your code sets self.running = False, but Scapy is stuck waiting for the next packet before it checks that flag.
 The GUI thread then calls self.wait() (waiting for the thread to die), but the thread never dies because it's stuck. This deadlock causes Ubuntu to think the app has crashed.
-changing from indefenitly waiting to use short bursts to sniff *(every second sniff and check weather stop button has clicked)
+changing from indefenitly waiting to use short bursts to sniff \*(every second sniff and check weather stop button has clicked)
+
+Q.To show the DHCP process we have to cutoff the connection and regain it.since when we turn off the interface the python scapy sniffer detected it as a error and stopped the snifferthread[in controller].After this crash of sniffer thread packets were not sniffed furthermore and UI can't show anything even after the interface back on. because the snifferthread was running in a while loop and it breaks after any error.
+A.To address this issue , changed the while loop break behaviour to just sleep for 1 after an OS error [intentianaly after the network interface downed] and after that it run continously without break outing from the loop and UI gets all the packets sniffed .
