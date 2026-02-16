@@ -9,6 +9,7 @@ from PyQt5.QtCore import QThread, pyqtSignal, QProcess
 
 # Import View and Model
 from ui_FrontendUI import Ui_MainWindow
+import style_Manager
 from backend import PacketSniffer
 from scapy.all import sniff, send, ARP, Ether, DHCP, BOOTP, IP, UDP
 
@@ -209,19 +210,23 @@ class NetworkController(QtWidgets.QMainWindow):
         for label in labels:
             label.setOpenExternalLinks(False)
             label.linkActivated.connect(self.open_safe_link)
-
+    
     # --- HELPER: RUN AS NORMAL USER ---
     def run_command_as_user(self, cmd_list):
+        """
+        Demotes privileges from ROOT to the original SUDO_USER 
+        to run GUI apps like Browsers and Terminals safely.
+        """
         user = os.environ.get('SUDO_USER')
         if user and platform.system() == "Linux":
-            display = os.environ.get('DISPLAY', ':0')
-            cmd_str = " ".join(cmd_list)
-            full_cmd = f"sudo -u {user} DISPLAY={display} {cmd_str}"
+            # Running as root via sudo, need to downgrade
+            final_cmd = ['sudo', '-u', user] + cmd_list
             try:
-                subprocess.Popen(full_cmd, shell=True)
+                subprocess.Popen(final_cmd)
             except Exception as e:
                 print(f"Error launching user command: {e}")
         else:
+            # Already a normal user (or Windows), run normally
             subprocess.Popen(cmd_list)
 
     # --- LOGIC HANDLERS ---
@@ -252,13 +257,19 @@ class NetworkController(QtWidgets.QMainWindow):
     def add_row_to_gui(self, data):
         row = self.ui.tableWidget.rowCount()
         self.ui.tableWidget.insertRow(row)
-        self.ui.tableWidget.setItem(row, 0, QTableWidgetItem(data["time"]))
-        self.ui.tableWidget.setItem(row, 1, QTableWidgetItem(data["protocol"]))
-        self.ui.tableWidget.setItem(row, 2, QTableWidgetItem(data["src"]))
-        self.ui.tableWidget.setItem(row, 3, QTableWidgetItem(data["dst"]))
-        self.ui.tableWidget.setItem(row, 4, QTableWidgetItem(data["flag"]))
-        self.ui.tableWidget.setItem(row, 5, QTableWidgetItem(data["summary"]))
+
+        columns = ["time", "protocol", "src", "dst", "flag", "summary"]
+        
+        for col_index, key in enumerate(columns):
+            text_content = str(data[key])
+            item = QTableWidgetItem(text_content)
+            item.setToolTip(text_content)  # Show full content on hover
+            self.ui.tableWidget.setItem(row, col_index, item)
+            
         self.ui.tableWidget.scrollToBottom()
+        
+        # DELEGATE STYLING TO MANAGER
+        style_Manager.colorize_row(self.ui.tableWidget, row, data["protocol"])
 
     def check_filter(self, packet):
         """
@@ -309,6 +320,7 @@ class NetworkController(QtWidgets.QMainWindow):
         else:
             import webbrowser
             webbrowser.open(url)
+
 
     def generate_ping(self):
         self.ui.statusbar.showMessage("Generating ICMP Traffic...")

@@ -2,6 +2,7 @@ import sys
 import os
 from PyQt5 import QtWidgets
 from controller import NetworkController
+import style_Manager
 
 if __name__ == "__main__":
     # 1. Sudo Check
@@ -12,9 +13,13 @@ if __name__ == "__main__":
 
     # 2. Start App
     app = QtWidgets.QApplication(sys.argv)
-    
-    # 3. Load Controller
+
+    # 3. Apply Theme
+    style_Manager.apply_theme(app)
+
+    # 4. Load Controller
     window = NetworkController()
+    #5. Apply Custom Styles to buttons and tables
     window.show()
 
     sys.exit(app.exec_())
