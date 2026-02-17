@@ -167,6 +167,7 @@ class NetworkController(QtWidgets.QMainWindow):
         self.ui.checkBox_DHCP.setChecked(True)
 
         self.all_packets = [] 
+        self.latency_log = []
         
         # CHANGE "enp0s3" TO YOUR INTERFACE
         self.thread = SnifferThread(interface="enp0s3")
@@ -210,24 +211,6 @@ class NetworkController(QtWidgets.QMainWindow):
         for label in labels:
             label.setOpenExternalLinks(False)
             label.linkActivated.connect(self.open_safe_link)
-    
-    # --- HELPER: RUN AS NORMAL USER ---
-    def run_command_as_user(self, cmd_list):
-        """
-        Demotes privileges from ROOT to the original SUDO_USER 
-        to run GUI apps like Browsers and Terminals safely.
-        """
-        user = os.environ.get('SUDO_USER')
-        if user and platform.system() == "Linux":
-            # Running as root via sudo, need to downgrade
-            final_cmd = ['sudo', '-u', user] + cmd_list
-            try:
-                subprocess.Popen(final_cmd)
-            except Exception as e:
-                print(f"Error launching user command: {e}")
-        else:
-            # Already a normal user (or Windows), run normally
-            subprocess.Popen(cmd_list)
 
     # --- LOGIC HANDLERS ---
     def start_capture(self):
@@ -243,6 +226,17 @@ class NetworkController(QtWidgets.QMainWindow):
             self.ui.statusbar.showMessage("Status: Capture Stopped")
             self.ui.pushButton_Start.setEnabled(True)
             self.ui.pushButton_Stop.setEnabled(False)
+
+
+            #log write  after stoping the capture
+            if hasattr(self, 'latency_log') and self.latency_log:
+                import csv
+                with open('latency_results.csv', 'w', newline='') as f:
+                    writer = csv.writer(f)
+                    writer.writerow(["Packet_Sequence", "Latency_ms"])
+                    for i, val in enumerate(self.latency_log):
+                        writer.writerow([i + 1, f"{val:.4f}"])
+                print(" Latency Log Saved successfully!")
 
     def clear_table(self):
         self.all_packets.clear()
@@ -271,29 +265,54 @@ class NetworkController(QtWidgets.QMainWindow):
         # DELEGATE STYLING TO MANAGER
         style_Manager.colorize_row(self.ui.tableWidget, row, data["protocol"])
 
+        #for latency evaluation and logging it
+        MAX_SAMPLE_SIZE = 1000
+        if len(self.latency_log) < MAX_SAMPLE_SIZE:
+            display_time = time.time()
+            capture_time = data.get("capture_time",display_time)
+            latency_ms = (display_time - capture_time) * 1000
+            self.latency_log.append(latency_ms)
+
+            if len(self.latency_log) == MAX_SAMPLE_SIZE:
+                print(f"[✔] Thesis Sample Complete: {MAX_SAMPLE_SIZE} packets recorded.")
+                print("    You can now Stop and Close the app to save the CSV.")
+
+
     def check_filter(self, packet):
         """
-        Decides if a packet should be shown based on the checkboxes.
-        NOW FIXES THE MISSING TCP ISSUE.
+        Decides if a packet should be shown.
+        Fixes the issue where DNS/DHCP were hidden if UDP was unchecked.
         """
         proto = packet["protocol"]
         
-        # 1. TCP Filter Group (Includes HTTP, HTTPS, SSH, FTP)
+        # --- 1. SPECIFIC PROTOCOL CHECKS (High Priority) ---
+        # Check these FIRST. If the user specifically wants DNS, 
+        # we show it regardless of what the UDP box says.
+        
+        if proto == "DNS" and self.ui.checkBox_DNS.isChecked():
+            return True
+            
+        if proto == "DHCP" and self.ui.checkBox_DHCP.isChecked():
+            return True
+            
+        if proto == "ARP" and self.ui.checkBox_ARP.isChecked():
+            return True
+            
+        if proto == "ICMP" and self.ui.checkBox_ICMP.isChecked():
+            return True
+
+        # --- 2. GENERAL TRANSPORT CHECKS (Low Priority) ---
+        # If the packet wasn't caught above, we check the "Broad" categories.
+        # This allows "Show all UDP" to still include DNS/DHCP if those specific boxes are OFF.
+        
+        # TCP Group (HTTP, HTTPS, SSH, FTP are all TCP-based)
         tcp_group = ["TCP", "HTTP", "HTTPS", "SSH", "FTP"]
         if proto in tcp_group and self.ui.checkBox_TCP.isChecked():
             return True
             
-        # 2. UDP Filter Group (Includes DNS, DHCP, NTP)
+        # UDP Group (DNS, DHCP, NTP are all UDP-based)
         udp_group = ["UDP", "DNS", "DHCP", "NTP"]
         if proto in udp_group and self.ui.checkBox_UDP.isChecked():
-            return True
-            
-        # 3. ICMP Filter (Ping)
-        if proto == "ICMP" and self.ui.checkBox_ICMP.isChecked():
-            return True
-            
-        # 4. ARP Filter
-        if proto == "ARP" and self.ui.checkBox_ARP.isChecked():
             return True
             
         return False
@@ -313,14 +332,14 @@ class NetworkController(QtWidgets.QMainWindow):
         self.terminal_window.show()
         self.terminal_window.raise_()
         self.terminal_window.activateWindow()
-
+    
     def open_safe_link(self, url):
-        if platform.system() == "Linux":
-            self.run_command_as_user(["xdg-open", url])
-        else:
-            import webbrowser
-            webbrowser.open(url)
-
+        """
+        Simple, standard browser opening.
+        Works because we are now running as a normal user!
+        """
+        import webbrowser
+        webbrowser.open(url)
 
     def generate_ping(self):
         self.ui.statusbar.showMessage("Generating ICMP Traffic...")
@@ -338,34 +357,42 @@ class NetworkController(QtWidgets.QMainWindow):
     # --- NEW: SYSTEMD-FRIENDLY DHCP GENERATION ---
     def generate_dhcp(self):
         """
-        Forces a DHCP DORA cycle by restarting the network interface.
-        This works on ALL modern Linux systems without installing extra tools.
+        Forces a DHCP DORA cycle. 
+        Uses 'pkexec' or 'nmcli' to bypass the permission error cleanly.
         """
         self.ui.statusbar.showMessage("Generating DHCP DORA Traffic...")
         
-        # We define the interface explicitly here (Check if yours is enp0s3 or eth0)
+        # Ensure you are using the correct interface name (check 'ip a')
         interface = "enp0s3" 
 
         def run_dhcp_cycle():
+            # STRATEGY 1: Try NetworkManager (nmcli) first.
+            # On Ubuntu Desktop, normal users can often do this WITHOUT a password!
             try:
-                # 1. Bring Interface DOWN (Simulates Release/Unplug)
-                # This clears the current IP connection
-                subprocess.run(["ip", "link", "set", "dev", interface, "down"], check=True)
-                time.sleep(2) # Wait a moment for the OS to register the change
+                print("[*] Trying nmcli (NetworkManager)...")
+                # Disconnect
+                subprocess.run(["nmcli", "dev", "disconnect", interface], check=True)
+                time.sleep(2) 
+                # Reconnect (Triggers DORA)
+                subprocess.run(["nmcli", "dev", "connect", interface], check=True)
+                return # If successful, stop here
+            except:
+                print("[!] nmcli failed, falling back to pkexec...")
+
+            # STRATEGY 2: Use 'pkexec' (PolicyKit)
+            # This will pop up a GUI Password Prompt to the user.
+            try:
+                # 1. Interface Down
+                subprocess.run(["pkexec", "ip", "link", "set", "dev", interface, "down"], check=True)
+                time.sleep(2)
                 
-                # 2. Bring Interface UP (Simulates Plug In -> Triggers DORA)
-                # The OS will immediately send a DHCP DISCOVER packet
-                subprocess.run(["ip", "link", "set", "dev", interface, "up"], check=True)
+                # 2. Interface Up (Triggers DHCP Discover)
+                subprocess.run(["pkexec", "ip", "link", "set", "dev", interface, "up"], check=True)
                 
             except Exception as e:
-                print(f"DHCP Error: {e}")
-                # Fallback: If 'ip' command fails, try 'networkctl'
-                try:
-                    subprocess.run(["networkctl", "renew", interface])
-                except:
-                    pass
+                print(f"DHCP Generation Error: {e}")
 
-        # Run in background thread so the GUI doesn't freeze during the 2-second sleep
+        # Run in background so GUI doesn't freeze
         import threading
         t = threading.Thread(target=run_dhcp_cycle)
         t.start()

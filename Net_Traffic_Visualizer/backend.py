@@ -1,5 +1,5 @@
 from scapy.all import sniff, IP, TCP, UDP, ICMP, ARP, DHCP, BOOTP
-import datetime
+import datetime , time
 
 class PacketSniffer:
     """
@@ -9,7 +9,9 @@ class PacketSniffer:
         pass
 
     def parse_packet(self, packet):
+        capture_time = time.time()
         packet_data = {
+            "capture_time":capture_time,
             "time": datetime.datetime.now().strftime("%H:%M:%S"),
             "protocol": "Other",
             "src": "Unknown",

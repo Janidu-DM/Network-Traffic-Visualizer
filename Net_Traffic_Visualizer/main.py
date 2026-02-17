@@ -6,10 +6,10 @@ import style_Manager
 
 if __name__ == "__main__":
     # 1. Sudo Check
-    if os.geteuid() != 0:
-        print("CRITICAL ERROR: Packet capturing requires root privileges.")
-        print("Please run: sudo python3 main.py")
-        sys.exit(1)
+    # if os.geteuid() != 0:
+    #     print("CRITICAL ERROR: Packet capturing requires root privileges.")
+    #     print("Please run: sudo python3 main.py")
+    #     sys.exit(1)
 
     # 2. Start App
     app = QtWidgets.QApplication(sys.argv)
