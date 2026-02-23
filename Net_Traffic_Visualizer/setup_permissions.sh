@@ -24,11 +24,11 @@ else
 fi
 
 # 2. Find the Real Python Path
-# We use 'readlink' to find the actual executable, not just the shortcut.
+#  'readlink' to find the actual executable, not just the shortcut.
 PYTHON_PATH=$(readlink -f $(which python3))
 echo -e "[-] Found Python interpreter at: $PYTHON_PATH"
 
-# 3. Apply the 'Magic' Permissions
+# 3. Apply the  Permissions
 # cap_net_raw   = Sniff packets
 # cap_net_admin = Reset interface (for DHCP)
 echo -e "[-] Granting network capabilities..."

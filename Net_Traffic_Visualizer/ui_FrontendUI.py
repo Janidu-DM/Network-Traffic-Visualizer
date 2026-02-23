@@ -198,7 +198,7 @@ class Ui_MainWindow(object):
             "DNS": ("How DNS work?", "https://nimsara3.github.io/Notes/#/note/dns?id=_4-step-by-step-how-dns-works"),
             "TCP": ("TCP: 3-way handshake", "https://nimsara3.github.io/Notes/#/note/tcp?id=_3-tcp-connection-establishment-three-way-handshake"),
             "PING": ("PING: ICMP Echo", "https://nimsara3.github.io/Notes/#/note/icmp?id=_4-using-ping-to-see-icmp-in-action"),
-            "CLI": ("Generate traffic with CLI", "https://github.com/example/repo1"),
+            "CLI": ("Generate traffic with CLI", "https://nimsara3.github.io/Notes/#/note/cli?id=_1-generate-network-traffic-with-cli"),
             "DHCP": ("DHCP: DORA process", "https://nimsara3.github.io/Notes/#/note/dhcp?id=_4-step-by-step-dhcp-operation"),
             "ARP": ("Why ARP?", "https://nimsara3.github.io/Notes/#/note/arp?id=_1-what-is-arp"),
         }
