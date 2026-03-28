@@ -1,9 +1,5 @@
 #!/bin/bash
 
-# ====================================================
-#  Protocol Visualizer - Automated Installer (Optimized)
-# ====================================================
-
 GREEN='\033[0;32m'
 RED='\033[0;31m'
 NC='\033[0m'
@@ -17,7 +13,7 @@ echo -e "[-] Project Directory: $PROJECT_DIR"
 # 2. Install required system packages (The Performance Fix)
 echo -e "\n[-] Installing system prerequisites and optimized libraries..."
 sudo apt-get update -qq
-# We are now installing the hardware-accelerated Linux versions of PyQt5 and Scapy,
+# installing the hardware-accelerated Linux versions of PyQt5 and Scapy,
 # plus tcpdump to ensure C-level packet capture speeds.
 sudo apt-get install -y python3-venv python3-pip libcap2-bin python3-pyqt5 python3-scapy tcpdump
 

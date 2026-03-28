@@ -21,9 +21,7 @@ class Ui_MainWindow(object):
         self.main_layout.setContentsMargins(10, 10, 10, 10)
         self.main_layout.setSpacing(10)
 
-        # =======================================================
-        # LEFT SIDEBAR (FILTERS)
-        # =======================================================
+
         self.groupBox_filters = QGroupBox(self.centralwidget)
         self.groupBox_filters.setObjectName(u"groupBox_filters")
         self.groupBox_filters.setMinimumWidth(220)
@@ -87,10 +85,7 @@ class Ui_MainWindow(object):
         # Add Sidebar to Main Layout
         self.main_layout.addWidget(self.groupBox_filters)
 
-        # =======================================================
-        # RIGHT CONTENT AREA
-        # =======================================================
-        # We use a Vertical Layout for: [ Header ] -> [ Table ] -> [ References ]
+
         self.right_layout = QVBoxLayout()
         
         # -- 1. TOP HEADER (Title + Buttons) --
