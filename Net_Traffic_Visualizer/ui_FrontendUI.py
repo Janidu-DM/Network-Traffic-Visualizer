@@ -21,9 +21,7 @@ class Ui_MainWindow(object):
         self.main_layout.setContentsMargins(10, 10, 10, 10)
         self.main_layout.setSpacing(10)
 
-        # =======================================================
-        # LEFT SIDEBAR (FILTERS)
-        # =======================================================
+
         self.groupBox_filters = QGroupBox(self.centralwidget)
         self.groupBox_filters.setObjectName(u"groupBox_filters")
         self.groupBox_filters.setMinimumWidth(220)
@@ -87,10 +85,7 @@ class Ui_MainWindow(object):
         # Add Sidebar to Main Layout
         self.main_layout.addWidget(self.groupBox_filters)
 
-        # =======================================================
-        # RIGHT CONTENT AREA
-        # =======================================================
-        # We use a Vertical Layout for: [ Header ] -> [ Table ] -> [ References ]
+
         self.right_layout = QVBoxLayout()
         
         # -- 1. TOP HEADER (Title + Buttons) --
@@ -198,7 +193,7 @@ class Ui_MainWindow(object):
             "DNS": ("How DNS work?", "https://nimsara3.github.io/Notes/#/note/dns?id=_4-step-by-step-how-dns-works"),
             "TCP": ("TCP: 3-way handshake", "https://nimsara3.github.io/Notes/#/note/tcp?id=_3-tcp-connection-establishment-three-way-handshake"),
             "PING": ("PING: ICMP Echo", "https://nimsara3.github.io/Notes/#/note/icmp?id=_4-using-ping-to-see-icmp-in-action"),
-            "CLI": ("Generate traffic with CLI", "https://nimsara3.github.io/Notes/#/note/cli?id=_1-generate-network-traffic-with-cli"),
+            "CLI": ("Generate traffic with CLI", "https://nimsara3.github.io/Notes/#/note/Traffic_generate"),
             "DHCP": ("DHCP: DORA process", "https://nimsara3.github.io/Notes/#/note/dhcp?id=_4-step-by-step-dhcp-operation"),
             "ARP": ("Why ARP?", "https://nimsara3.github.io/Notes/#/note/arp?id=_1-what-is-arp"),
         }

@@ -118,9 +118,6 @@ class PacketSniffer:
             # -----------------------------------------------------
             # LAYER 4: UDP (User Datagram Protocol)
             # -----------------------------------------------------
-            # -----------------------------------------------------
-            # LAYER 4: UDP (User Datagram Protocol)
-            # -----------------------------------------------------
             elif packet.haslayer(UDP):
                 packet_data["protocol"] = "UDP"
                 src_port = packet[UDP].sport

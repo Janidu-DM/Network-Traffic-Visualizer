@@ -13,12 +13,7 @@ import style_Manager
 from backend import PacketSniffer
 from scapy.all import sniff, send, ARP, Ether, DHCP, BOOTP, IP, UDP
 
-# ---------------------------------------------------------
-# NEW: EMBEDDED TERMINAL WIDGET
-# ---------------------------------------------------------
-# ---------------------------------------------------------
-# NEW: EMBEDDED TERMINAL WIDGET (With Stop Button)
-# ---------------------------------------------------------
+
 class EmbeddedTerminal(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -100,9 +95,7 @@ class EmbeddedTerminal(QDialog):
     def command_finished(self):
         self.output_area.append("\n") # Add spacing after command ends
 
-# ---------------------------------------------------------
-# WORKER THREAD (Scapy)
-# ---------------------------------------------------------
+
 class SnifferThread(QThread):
     packet_received = pyqtSignal(dict)
 
@@ -143,9 +136,7 @@ class SnifferThread(QThread):
         self.running = False
         self.quit()
 
-# ---------------------------------------------------------
-# MAIN CONTROLLER CLASS
-# ---------------------------------------------------------
+
 class NetworkController(QtWidgets.QMainWindow):
     def __init__(self):
         super().__init__()
@@ -262,7 +253,7 @@ class NetworkController(QtWidgets.QMainWindow):
             
         self.ui.tableWidget.scrollToBottom()
         
-        # DELEGATE STYLING TO MANAGER
+
         style_Manager.colorize_row(self.ui.tableWidget, row, data["protocol"])
 
         #for latency evaluation and logging it
