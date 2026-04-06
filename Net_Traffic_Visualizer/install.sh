@@ -10,11 +10,10 @@ echo -e "${GREEN}[*] Starting Protocol Visualizer Setup...${NC}"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo -e "[-] Project Directory: $PROJECT_DIR"
 
-# 2. Install required system packages (The Performance Fix)
+# 2. Install required system packages
 echo -e "\n[-] Installing system prerequisites and optimized libraries..."
 sudo apt-get update -qq
 # installing the hardware-accelerated Linux versions of PyQt5 and Scapy,
-# plus tcpdump to ensure C-level packet capture speeds.
 sudo apt-get install -y python3-venv python3-pip libcap2-bin python3-pyqt5 python3-scapy tcpdump
 
 # 3. Create a Virtual Environment (The Security Fix)
@@ -27,7 +26,7 @@ fi
 # 4. Verify/Install Python Libraries
 echo -e "\n[-] Checking dependencies from requirements.txt..."
 # Because of --system-site-packages, pip will see that PyQt5 and Scapy are already installed and skip them,
-# but this ensures any other future libraries you add are caught.
+# but this ensures any other future libraries got added are caught.
 "$PROJECT_DIR/venv/bin/pip" install -r "$PROJECT_DIR/requirements.txt"
 
 # 5. Apply Linux Capabilities (Rootless Sniffing)
