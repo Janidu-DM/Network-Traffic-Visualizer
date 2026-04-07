@@ -98,7 +98,7 @@ class EmbeddedTerminal(QDialog):
 
 class SnifferThread(QThread):
     packet_received = pyqtSignal(dict)
-
+    #here interface can be defined
     def __init__(self, interface="enp0s3"):
         super().__init__()
         self.interface = interface
